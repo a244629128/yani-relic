@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { BLUR_DATA_URL } from "@/data/products";
@@ -39,12 +39,16 @@ export default function RelicFlipDeck({
   const [hasMounted, setHasMounted] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
+  // Sold relics must never be dealt into the deck — every card links to a
+  // buyable product. Same guard as /shop, RelatedRelics and /checkout.
+  const available = useMemo(() => products.filter((p) => !p.sold), [products]);
+
   const pickRandom = useCallback((excludeIds = []) => {
-    if (!products.length) return null;
-    const pool = products.filter((p) => !excludeIds.includes(p.id));
-    const fromPool = pool.length > 0 ? pool : products;
+    if (!available.length) return null;
+    const pool = available.filter((p) => !excludeIds.includes(p.id));
+    const fromPool = pool.length > 0 ? pool : available;
     return fromPool[Math.floor(Math.random() * fromPool.length)];
-  }, [products]);
+  }, [available]);
 
   // Detect mobile via matchMedia; on change, trim/expand the deck.
   useEffect(() => {
@@ -127,36 +131,46 @@ export default function RelicFlipDeck({
         </div>
       </div>
 
-      {/* Mobile: 3 cards in a tight row, no scroll. Desktop: 5-col grid. */}
-      <div className="flex sm:grid sm:grid-cols-5 gap-2 sm:gap-5 px-2 sm:px-4 max-w-5xl mx-auto justify-center">
-        {cards.map((card, i) => (
-          <div
-            key={i}
-            className="flex-1 max-w-[120px] sm:max-w-none sm:w-auto"
-          >
-            <FlipCard
-              card={card}
-              symbol={SYMBOLS[i]}
-              onFlip={() => handleFlip(i)}
-              borderColor={borderColor}
-            />
-          </div>
-        ))}
-      </div>
-
-      <p className="mt-7 sm:mt-9 text-center text-cream-dim italic font-serif text-sm sm:text-base">
-        {subtitle}
-      </p>
-
-      {hasMounted && (
-        <div className="text-center mt-5">
-          <button
-            onClick={shuffle}
-            className="text-[11px] uppercase tracking-[0.22em] text-cream-dim/70 hover:text-labradorite-light transition-colors"
-          >
-            ↻ Shuffle the deck
-          </button>
+      {available.length === 0 ? (
+        /* Every relic is sold — nothing to deal, so say so instead of
+           showing a deck of cards that can never flip. */
+        <p className="text-center text-cream-dim italic font-serif text-sm sm:text-base py-10">
+          Every relic has found its home. Check back soon for new ones.
+        </p>
+      ) : (
+        <>
+        {/* Mobile: 3 cards in a tight row, no scroll. Desktop: 5-col grid. */}
+        <div className="flex sm:grid sm:grid-cols-5 gap-2 sm:gap-5 px-2 sm:px-4 max-w-5xl mx-auto justify-center">
+          {cards.map((card, i) => (
+            <div
+              key={i}
+              className="flex-1 max-w-[120px] sm:max-w-none sm:w-auto"
+            >
+              <FlipCard
+                card={card}
+                symbol={SYMBOLS[i]}
+                onFlip={() => handleFlip(i)}
+                borderColor={borderColor}
+              />
+            </div>
+          ))}
         </div>
+
+        <p className="mt-7 sm:mt-9 text-center text-cream-dim italic font-serif text-sm sm:text-base">
+          {subtitle}
+        </p>
+
+        {hasMounted && (
+          <div className="text-center mt-5">
+            <button
+              onClick={shuffle}
+              className="text-[11px] uppercase tracking-[0.22em] text-cream-dim/70 hover:text-labradorite-light transition-colors"
+            >
+              ↻ Shuffle the deck
+            </button>
+          </div>
+        )}
+        </>
       )}
     </section>
   );
