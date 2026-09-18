@@ -28,6 +28,7 @@ export default function ProductForm({ initial, isNew }) {
   const router = useRouter();
   const [form, setForm] = useState({ ...EMPTY, ...(initial || {}) });
   const [error, setError] = useState("");
+  const [warning, setWarning] = useState("");
   const [success, setSuccess] = useState(false);
   const [isPending, startTransition] = useTransition();
 
@@ -36,11 +37,20 @@ export default function ProductForm({ initial, isNew }) {
   const onSubmit = (e) => {
     e.preventDefault();
     setError("");
+    setWarning("");
     setSuccess(false);
     startTransition(async () => {
       try {
         const res = await saveProduct(form);
-        if (res.ok) {
+        if (res.ok && res.warnings?.length) {
+          // Saved, but some Drive links could not be re-hosted and are still
+          // pointing at Google. Stay put with the saved URLs loaded so the
+          // problem is visible instead of scrolling past on the way out.
+          update({ images: res.product.images });
+          setWarning(
+            `Saved, but these images are still Google Drive links: ${res.warnings.join("; ")}`
+          );
+        } else if (res.ok) {
           // Return to /admin after save
           router.push("/admin");
           router.refresh();
@@ -208,10 +218,13 @@ export default function ProductForm({ initial, isNew }) {
         style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}
       >
         {error && <span className="text-rose-300 text-xs flex-1">{error}</span>}
+        {!error && warning && (
+          <span className="text-yellow-200/80 text-xs flex-1">{warning}</span>
+        )}
         {success && (
           <span className="text-labradorite-glow text-xs flex-1">Saved ✓</span>
         )}
-        {!error && !success && <span className="flex-1" />}
+        {!error && !warning && !success && <span className="flex-1" />}
         <button
           type="submit"
           disabled={isPending}
