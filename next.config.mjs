@@ -8,7 +8,7 @@ const csp = [
   `script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com https://www.paypal.com https://www.paypalobjects.com${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
-  "img-src 'self' data: blob: https://images.unsplash.com https://*.supabase.co https://www.paypalobjects.com",
+  "img-src 'self' data: blob: https://images.unsplash.com https://*.supabase.co https://lh3.googleusercontent.com https://www.paypalobjects.com",
   "media-src 'self' https://www.tiktok.com https://*.supabase.co",
   // Browser uploads files directly to Supabase Storage via signed URLs.
   // PayPal SDK posts to its own analytics + order endpoints from the browser.
@@ -54,6 +54,8 @@ const nextConfig = {
       { protocol: "https", hostname: "images.unsplash.com" },
       // Supabase Storage public URLs (e.g. https://<project>.supabase.co/storage/v1/object/public/relics/...)
       { protocol: "https", hostname: "*.supabase.co" },
+      // Google Drive public image links (https://lh3.googleusercontent.com/d/<fileId>)
+      { protocol: "https", hostname: "lh3.googleusercontent.com" },
     ],
   },
   // Stop Next/webpack from picking up Playwright screenshots as file changes.
