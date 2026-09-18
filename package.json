@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "seed": "node scripts/seed-products.mjs"
+    "seed": "node scripts/seed-products.mjs",
+    "migrate:drive": "node scripts/migrate-drive-images.mjs"
   },
   "dependencies": {
     "@paypal/react-paypal-js": "^10.0.0",
