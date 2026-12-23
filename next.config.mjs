@@ -50,6 +50,9 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   images: {
+    // Vercel's image-optimization quota ran out (402 OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED);
+    // serve photos straight from Supabase. Uploads are already resized to ~1600px on save.
+    unoptimized: true,
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
       // Supabase Storage public URLs (e.g. https://<project>.supabase.co/storage/v1/object/public/relics/...)
